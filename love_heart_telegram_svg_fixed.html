@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050208">
+<title>Для тебя ❤️</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050208;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+#app{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 46%,#230817 0%,#100711 48%,#030207 100%)}
+.ambient{position:absolute;width:75vmax;height:75vmax;left:50%;top:46%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#ff1e7024 0%,#9b1d6a11 38%,transparent 70%);animation:breathe 5s ease-in-out infinite;pointer-events:none}
+@keyframes breathe{50%{transform:translate(-50%,-50%) scale(1.13);opacity:.65}}
+#stars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#intro{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;z-index:2;transition:opacity .65s,transform .65s}
+.card{width:min(440px,100%);text-align:center;padding:34px 24px;border:1px solid #ff8bb533;border-radius:28px;background:#ffffff09;box-shadow:0 20px 80px #0009,inset 0 1px #ffffff18;backdrop-filter:blur(16px)}
+.kicker{font-size:10px;letter-spacing:.28em;color:#ff9cbd;text-transform:uppercase;margin-bottom:18px}
+.bigheart{font-size:64px;filter:drop-shadow(0 0 22px #ff287b);animation:beat 1.8s infinite}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.12)}24%{transform:scale(1)}36%{transform:scale(1.07)}}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.12;margin:18px 0 12px;letter-spacing:-.04em}
+p{color:#cdbdcc;line-height:1.6;font-size:14px;margin:0 auto 24px;max-width:320px}
+button{border:0;border-radius:999px;padding:15px 26px;color:white;font-size:15px;font-weight:750;background:linear-gradient(100deg,#ff376f,#d42c91 55%,#914cff);box-shadow:0 8px 34px #ff2c7955;cursor:pointer}
+#scene{display:none;position:absolute;inset:0;z-index:1}
+.top{position:absolute;top:max(20px,env(safe-area-inset-top));left:12px;right:12px;text-align:center;color:#e5a5c1;font-size:10px;letter-spacing:.28em;text-transform:uppercase;text-shadow:0 0 15px #ff4d91;z-index:3;pointer-events:none}
+#heartSvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#heartBody{fill:url(#heartFill);stroke:#ff5b98;stroke-width:2.5;stroke-linejoin:round;filter:url(#pinkGlow);stroke-dasharray:1900;stroke-dashoffset:1900}
+#heartBody.draw{animation:drawOutline 2.8s ease forwards}
+@keyframes drawOutline{to{stroke-dashoffset:0}}
+#wordLayer text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;font-weight:750;text-anchor:middle;dominant-baseline:middle;opacity:0;filter:url(#textGlow);animation:wordIn .65s cubic-bezier(.16,.8,.25,1) forwards}
+@keyframes wordIn{0%{opacity:0;transform:scale(.6)}65%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+#heartBody.pulse{transform-box:fill-box;transform-origin:center;animation:heartPulse 1.6s ease-in-out infinite}
+@keyframes heartPulse{0%,100%{transform:scale(1)}12%{transform:scale(1.025)}25%{transform:scale(1)}38%{transform:scale(1.015)}}
+.spark{fill:#ffd5e5;filter:url(#sparkGlow);animation:twinkle 1.8s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.2;transform:scale(.7)}to{opacity:1;transform:scale(1.25)}}
+#status{position:absolute;bottom:max(83px,calc(env(safe-area-inset-bottom) + 70px));left:12px;right:12px;text-align:center;color:#d9b6ca;font-size:11px;letter-spacing:.1em;z-index:3;pointer-events:none}
+#track{position:absolute;bottom:max(65px,calc(env(safe-area-inset-bottom) + 52px));left:18%;right:18%;height:2px;background:#ffffff22;border-radius:3px;overflow:hidden;z-index:3}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#ff376f,#ffc0d8,#bb83ff);box-shadow:0 0 12px #ff6caa}
+#final{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:8px;right:8px;text-align:center;font-size:clamp(22px,6vw,36px);font-weight:850;letter-spacing:.04em;color:#ffe5ef;text-shadow:0 0 9px #ff6b9b,0 0 28px #ff287b;opacity:0;transform:translateY(8px);transition:1.2s;z-index:3;pointer-events:none}
+#final.show{opacity:1;transform:translateY(0)}
+#again{display:none;position:absolute;right:14px;top:max(48px,env(safe-area-inset-top));background:#200d1d;border:1px solid #ff9fbd66;padding:8px 12px;font-size:11px;z-index:4}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="ambient"></div>
+<canvas id="stars"></canvas>
+<main id="intro"><div class="card">
+<div class="kicker">a little message for you</div>
+<div class="bigheart">❤️</div>
+<h1>Это всё —<br>для тебя</h1>
+<p>Слова любви на разных языках мира.<br>Одно большое послание, адресованное тебе.</p>
+<button id="open">Открыть моё сердце ♥</button>
+</div></main>
+<section id="scene">
+<div class="top">каждое слово — признание</div>
+<svg id="heartSvg" viewBox="0 0 600 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Сердце из слов любви">
+<defs>
+ <linearGradient id="heartFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e70" stop-opacity=".20"/><stop offset=".55" stop-color="#b51d76" stop-opacity=".13"/><stop offset="1" stop-color="#792dba" stop-opacity=".18"/></linearGradient>
+ <filter id="pinkGlow" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="7" result="blur"/><feColorMatrix in="blur" type="matrix" values="1 0 0 0 1  0 0.2 0 0 0.1  0 0 0.3 0 0.4  0 0 0 1 0" result="pink"/><feMerge><feMergeNode in="pink"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="textGlow" x="-40%" y="-70%" width="180%" height="240%"><feGaussianBlur stdDeviation="2.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="sparkGlow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <clipPath id="heartClip"><path id="clipHeart" d="M300 520 C250 470 62 350 62 205 C62 115 126 55 211 55 C255 55 286 80 300 116 C314 80 345 55 389 55 C474 55 538 115 538 205 C538 350 350 470 300 520 Z"/></clipPath>
+</defs>
+<g id="heartGroup">
+ <path id="heartBody" d="M300 520 C250 470 62 350 62 205 C62 115 126 55 211 55 C255 55 286 80 300 116 C314 80 345 55 389 55 C474 55 538 115 538 205 C538 350 350 470 300 520 Z"/>
+ <g id="wordLayer" clip-path="url(#heartClip)"></g>
+ <g id="sparkLayer"></g>
+</g>
+</svg>
+<div id="status">сердце собирается из слов…</div>
+<div id="track"><div id="bar"></div></div>
+<div id="final">Я ТЕБЯ ЛЮБЛЮ ❤️</div>
+<button id="again">↻ ещё раз</button>
+</section>
+</div>
+<script>
+(()=>{
+ try{const t=window.Telegram?.WebApp;t?.ready();t?.expand();t?.setHeaderColor?.("#08040d");t?.setBackgroundColor?.("#050208")}catch(e){}
+ const words=["Я тебя люблю","I love you","Je t’aime","Te amo","Ti amo","Ich liebe dich","Eu te amo","愛してる","사랑해","أحبك","Я кохаю тебе","Seni seviyorum","ฉันรักคุณ","我爱你","我愛你","আমি তোমাকে ভালোবাসি","אני אוהב אותך","Σ’ αγαπώ","Kocham cię","Miluji tě","Ik hou van jou","Jag älskar dig","Jeg elsker deg","Rakastan sinua","Aš tave myliu","Volim te","Ljubim te","Te iubesc","Ngiyakuthanda","Nakupenda","Mahal kita","T’estimo","Mi amas vin","Szeretlek","Обичам те","Te quiero","Mon amour","Meu amor","Canım","사랑합니다","أنت حبي"];
+ const palette=["#ff719e","#ffc1d7","#ff4c82","#fff0f6","#e7a5ff","#ff94c2"];
+ const svgNS="http://www.w3.org/2000/svg";
+ const wordLayer=document.getElementById("wordLayer"),sparkLayer=document.getElementById("sparkLayer");
+ const intro=document.getElementById("intro"),scene=document.getElementById("scene");
+ const heartBody=document.getElementById("heartBody"),final=document.getElementById("final");
+ const status=document.getElementById("status"),bar=document.getElementById("bar"),again=document.getElementById("again");
+ let raf=0,startTime=0,duration=7000,started=false;
+ function addSvg(tag,attrs,parent){const el=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));parent.appendChild(el);return el}
+ function buildWords(){
+  wordLayer.replaceChildren();sparkLayer.replaceChildren();
+  const xs=[95,165,235,305,375,445,515],ys=[88,112,136,160,184,208,232,256,280,304,328,352,376,400,424,448,472,496];
+  let i=0;
+  // A rectangular text grid is clipped by a true vector heart mask. Only words inside the heart remain visible.
+  for(let r=0;r<ys.length;r++){
+   for(let c=0;c<xs.length;c++){
+    const text=addSvg("text",{x:xs[c],y:ys[r],fill:palette[(i*5+r)%palette.length],"textLength":"63","lengthAdjust":"spacingAndGlyphs"},wordLayer);
+    text.textContent=words[i%words.length];
+    text.style.animationDelay=(i*48)+"ms";
+    i++;
+   }
+  }
+  for(let n=0;n<38;n++){
+   const x=55+(n*137)%490,y=75+(n*83)%420;
+   const dot=addSvg("circle",{cx:x,cy:y,r:(n%3===0?2.2:1.2),class:"spark",style:`animation-delay:${(n%9)*.17}s`},sparkLayer);
+  }
+  duration=(i-1)*48+900;
+ }
+ function frame(now){
+  const elapsed=now-startTime;
+  bar.style.width=Math.min(100,elapsed/duration*100)+"%";
+  if(elapsed>duration+350){final.classList.add("show");status.textContent="из множества языков — одно чувство";heartBody.classList.add("pulse")}
+  if(elapsed>duration+1300)again.style.display="block";
+  raf=requestAnimationFrame(frame);
+ }
+ function launch(){
+  if(started)return;started=true;
+  intro.style.opacity="0";intro.style.transform="scale(.97)";
+  setTimeout(()=>{
+   intro.style.display="none";scene.style.display="block";
+   buildWords();heartBody.classList.add("draw");
+   final.classList.remove("show");heartBody.classList.remove("pulse");
+   again.style.display="none";bar.style.width="0";
+   status.textContent="каждое слово появляется по очереди";
+   startTime=performance.now();raf=requestAnimationFrame(frame);
+  },650);
+ }
+ document.getElementById("open").addEventListener("click",launch);
+ again.addEventListener("click",()=>{
+  cancelAnimationFrame(raf);started=false;scene.style.display="none";
+  intro.style.display="flex";intro.style.opacity="1";intro.style.transform="scale(1)";
+  heartBody.classList.remove("draw","pulse");
+ });
+})();
+</script>
+</body>
+</html>
